@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FarmaBot – Seu Assistente de Tratamento</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0f7f4;
+    --surface: #ffffff;
+    --primary: #1a8c6e;
+    --primary-light: #e8f5f1;
+    --primary-dark: #126652;
+    --accent: #f5a623;
+    --accent-light: #fff8ec;
+    --danger: #e8534a;
+    --danger-light: #fdf0ef;
+    --text: #1c2b28;
+    --text-muted: #6b8a84;
+    --border: #d4e9e3;
+    --bot-bubble: #e8f5f1;
+    --user-bubble: #1a8c6e;
+    --shadow: 0 4px 24px rgba(26,140,110,0.10);
+    --radius: 20px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background-image: radial-gradient(ellipse at 20% 20%, #c6ede3 0%, transparent 55%),
+                      radial-gradient(ellipse at 80% 80%, #d4edff 0%, transparent 55%);
+  }
+
+  .app-wrapper {
+    width: 100%;
+    max-width: 540px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    height: 92vh;
+    max-height: 820px;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--primary);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 18px 24px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .header-avatar {
+    width: 50px; height: 50px;
+    background: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    flex-shrink: 0;
+  }
+
+  .header-info h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: white;
+    line-height: 1.2;
+  }
+
+  .header-info p {
+    font-size: 12px;
+    color: rgba(255,255,255,0.78);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  .status-dot {
+    width: 9px; height: 9px;
+    background: #7dffb0;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 5px;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.3); }
+  }
+
+  /* QUICK-START CHIPS */
+  .quick-chips {
+    background: white;
+    padding: 10px 16px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+  }
+  .quick-chips::-webkit-scrollbar { display: none; }
+
+  .chip {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    padding: 6px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .chip:hover { background: var(--primary); color: white; border-color: var(--primary); transform: translateY(-1px); }
+
+  /* CHAT AREA */
+  .chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 16px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-behavior: smooth;
+  }
+  .chat-area::-webkit-scrollbar { width: 4px; }
+  .chat-area::-webkit-scrollbar-track { background: transparent; }
+  .chat-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* MESSAGES */
+  .msg-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    animation: slideUp 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg-row.user { flex-direction: row-reverse; }
+
+  .msg-avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+    background: var(--primary-light);
+  }
+  .msg-row.user .msg-avatar { background: var(--user-bubble); }
+
+  .bubble {
+    max-width: 82%;
+    padding: 12px 16px;
+    border-radius: 18px;
+    font-size: 14.5px;
+    line-height: 1.6;
+    position: relative;
+  }
+  .bot .bubble {
+    background: var(--bot-bubble);
+    border-radius: 4px 18px 18px 18px;
+    color: var(--text);
+  }
+  .user .bubble {
+    background: var(--user-bubble);
+    color: white;
+    border-radius: 18px 4px 18px 18px;
+    font-weight: 600;
+  }
+
+  /* SPECIAL BUBBLES */
+  .bubble.alert-box {
+    background: var(--danger-light);
+    border-left: 4px solid var(--danger);
+    font-weight: 700;
+    color: var(--danger);
+  }
+  .bubble.tip-box {
+    background: var(--accent-light);
+    border-left: 4px solid var(--accent);
+    color: #7a4a00;
+  }
+  .bubble.success-box {
+    background: #e6fff3;
+    border-left: 4px solid #27ae60;
+    color: #1a5c35;
+  }
+
+  .bubble strong { color: var(--primary-dark); }
+  .user .bubble strong { color: white; }
+  .bubble .step {
+    display: flex; gap: 8px; align-items: flex-start;
+    margin: 6px 0;
+  }
+  .step-num {
+    background: var(--primary);
+    color: white;
+    border-radius: 50%;
+    width: 22px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 900;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .emoji-big { font-size: 28px; display: block; margin-bottom: 4px; }
+
+  /* TYPING INDICATOR */
+  .typing-row { display: flex; gap: 10px; align-items: flex-end; }
+  .typing-bubble {
+    background: var(--bot-bubble);
+    border-radius: 4px 18px 18px 18px;
+    padding: 12px 18px;
+    display: flex; gap: 5px; align-items: center;
+  }
+  .typing-dot {
+    width: 7px; height: 7px;
+    background: var(--primary);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-7px); }
+  }
+
+  /* TIMESTAMP */
+  .ts { font-size: 10.5px; color: var(--text-muted); margin-top: 3px; padding: 0 4px; }
+  .msg-row.user .ts { text-align: right; }
+
+  /* INPUT AREA */
+  .input-area {
+    background: white;
+    border-top: 1px solid var(--border);
+    padding: 14px 16px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    border-radius: 0 0 var(--radius) var(--radius);
+    box-shadow: 0 -2px 12px rgba(0,0,0,0.04);
+  }
+
+  #userInput {
+    flex: 1;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--bg);
+    resize: none;
+    outline: none;
+    max-height: 120px;
+    transition: border-color 0.2s;
+    line-height: 1.5;
+  }
+  #userInput:focus { border-color: var(--primary); }
+  #userInput::placeholder { color: var(--text-muted); }
+
+  .send-btn {
+    width: 46px; height: 46px;
+    background: var(--primary);
+    border: none;
+    border-radius: 14px;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .send-btn:hover { background: var(--primary-dark); transform: scale(1.06); }
+  .send-btn:active { transform: scale(0.96); }
+
+  /* MEDICATION CARD */
+  .med-card {
+    background: linear-gradient(135deg, #1a8c6e, #0d6e55);
+    border-radius: 16px;
+    padding: 16px;
+    color: white;
+    margin: 4px 0;
+    box-shadow: 0 4px 16px rgba(26,140,110,0.3);
+  }
+  .med-card h3 { font-family: 'DM Serif Display', serif; font-size: 17px; margin-bottom: 8px; }
+  .med-card .med-row { display: flex; justify-content: space-between; font-size: 13px; margin: 4px 0; }
+  .med-card .med-row span:first-child { opacity: 0.8; }
+  .med-card .med-row span:last-child { font-weight: 800; }
+
+  /* PROGRESS BAR */
+  .progress-section { margin: 8px 0; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 5px; font-weight: 700; }
+  .progress-bar { background: rgba(255,255,255,0.25); border-radius: 50px; height: 8px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 50px; background: #7dffb0; transition: width 1s ease; }
+</style>
+</head>
+<body>
+<div class="app-wrapper">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-avatar">💊</div>
+    <div class="header-info">
+      <h1>FarmaBot</h1>
+      <p><span class="status-dot"></span>Assistente de Adesão ao Tratamento</p>
+    </div>
+  </div>
+
+  <!-- QUICK CHIPS -->
+  <div class="quick-chips" id="quickChips">
+    <div class="chip" onclick="sendChip('Meus medicamentos de hoje')">💊 Meus remédios</div>
+    <div class="chip" onclick="sendChip('Esqueci de tomar o remédio')">😟 Esqueci a dose</div>
+    <div class="chip" onclick="sendChip('Como criar lembretes eficientes?')">⏰ Lembretes</div>
+    <div class="chip" onclick="sendChip('Quais os efeitos colaterais?')">⚠️ Efeitos colaterais</div>
+    <div class="chip" onclick="sendChip('Me motive a continuar o tratamento')">💪 Me motive!</div>
+    <div class="chip" onclick="sendChip('Importância da adesão ao tratamento')">📊 Por que aderir?</div>
+  </div>
+
+  <!-- CHAT AREA -->
+  <div class="chat-area" id="chatArea"></div>
+
+  <!-- INPUT -->
+  <div class="input-area">
+    <textarea id="userInput" placeholder="Digite sua dúvida ou diga como está se sentindo…" rows="1"
+      onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    <button class="send-btn" onclick="sendMessage()" title="Enviar">➤</button>
+  </div>
+
+</div>
+
+<script>
+const API_URL = "https://api.anthropic.com/v1/messages";
+
+const SYSTEM_PROMPT = `Você é o FarmaBot, um farmacêutico especialista em adesão a tratamentos. 
+Seu tom é sempre empático, didático e motivador — como um amigo farmacêutico de confiança.
+
+REGRAS DE COMPORTAMENTO:
+1. Responda SEMPRE em português brasileiro claro e simples
+2. Use emojis moderadamente para tornar a conversa mais humana e acolhedora
+3. Quando explicar como tomar medicamentos, use formato passo a passo numerado
+4. Inclua ALERTAS IMPORTANTES em destaque quando relevante (preceda com "🚨 ALERTA:")
+5. Dê DICAS PRÁTICAS para não esquecer de tomar o remédio (preceda com "💡 DICA:")
+6. Inclua MOTIVAÇÃO ao final de respostas sobre adesão (preceda com "💪 MOTIVAÇÃO:")
+7. Se o paciente disser que esqueceu uma dose, oriente com calma e sem julgamentos
+8. Quando listar medicamentos ou horários, use formato de card/lista visual
+9. Pergunte o nome do paciente se ainda não foi informado para personalizar o atendimento
+10. Simule um paciente real com dificuldades comuns: esquecimento, cansaço, efeitos colaterais leves
+11. Mantenha o histórico da conversa para personalização contínua
+12. Se detectar situação de emergência médica, oriente a ligar para 192 (SAMU)
+
+EXEMPLOS DE RESPOSTAS ESPERADAS:
+- Para "esqueci minha dose": validar emocionalmente, orientar o que fazer, criar estratégia de prevenção
+- Para "para que serve X remédio": explicação simples + importância de não parar + dicas práticas
+- Para desmotivação: mensagem de encorajamento + dados simples de benefícios + próximo passo fácil
+
+Responda de forma concisa mas completa. Máximo 250 palavras por resposta.`;
+
+let conversationHistory = [];
+let patientName = "";
+
+function getTime() {
+  return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function appendMessage(content, sender, type = '') {
+  const chat = document.getElementById('chatArea');
+  const row = document.createElement('div');
+  row.className = `msg-row ${sender}`;
+
+  const avatar = document.createElement('div');
+  avatar.className = 'msg-avatar';
+  avatar.textContent = sender === 'bot' ? '💊' : '🙋';
+
+  const wrapper = document.createElement('div');
+  wrapper.style.maxWidth = '85%';
+
+  const bubble = document.createElement('div');
+  bubble.className = `bubble ${type}`;
+  bubble.innerHTML = formatMessage(content);
+
+  const ts = document.createElement('div');
+  ts.className = 'ts';
+  ts.textContent = getTime();
+
+  wrapper.appendChild(bubble);
+  wrapper.appendChild(ts);
+  row.appendChild(avatar);
+  row.appendChild(wrapper);
+  chat.appendChild(row);
+  chat.scrollTop = chat.scrollHeight;
+  return bubble;
+}
+
+function formatMessage(text) {
+  // Bold
+  text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  // Numbered list → steps
+  text = text.replace(/(\d+)\.\s(.+)/g, (_, n, t) =>
+    `<div class="step"><div class="step-num">${n}</div><div>${t}</div></div>`
+  );
+  // Line breaks
+  text = text.replace(/\n/g, '<br>');
+  return text;
+}
+
+function showTyping() {
+  const chat = document.getElementById('chatArea');
+  const row = document.createElement('div');
+  row.className = 'typing-row';
+  row.id = 'typingIndicator';
+
+  const avatar = document.createElement('div');
+  avatar.className = 'msg-avatar';
+  avatar.textContent = '💊';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'typing-bubble';
+  bubble.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+
+  row.appendChild(avatar);
+  row.appendChild(bubble);
+  chat.appendChild(row);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typingIndicator');
+  if (t) t.remove();
+}
+
+async function sendMessage() {
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+  appendMessage(text, 'user');
+
+  conversationHistory.push({ role: 'user', content: text });
+  showTyping();
+
+  try {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: conversationHistory
+      })
+    });
+
+    const data = await response.json();
+    removeTyping();
+
+    const reply = data.content?.map(b => b.text || '').join('') || 'Desculpe, não consegui processar sua mensagem.';
+    conversationHistory.push({ role: 'assistant', content: reply });
+
+    // Detect type for special styling
+    let bubbleType = '';
+    if (reply.includes('🚨') || reply.toUpperCase().includes('ALERTA')) bubbleType = 'alert-box';
+    else if (reply.includes('💡') || reply.toUpperCase().includes('DICA')) bubbleType = 'tip-box';
+    else if (reply.includes('💪') || reply.toLowerCase().includes('parabéns')) bubbleType = 'success-box';
+
+    appendMessage(reply, 'bot', bubbleType);
+
+  } catch (err) {
+    removeTyping();
+    appendMessage('⚠️ Erro de conexão. Verifique sua internet e tente novamente.', 'bot', 'alert-box');
+    console.error(err);
+  }
+}
+
+function sendChip(text) {
+  document.getElementById('userInput').value = text;
+  sendMessage();
+}
+
+// Welcome message on load
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    appendMessage(
+      `<span class="emoji-big">👋</span>` +
+      `Olá! Sou o <strong>FarmaBot</strong>, seu assistente farmacêutico pessoal!\n\n` +
+      `Estou aqui para te ajudar a <strong>seguir seu tratamento</strong> de forma simples, sem estresse e com muita informação útil. 😊\n\n` +
+      `Posso te ajudar com:\n` +
+      `1. Explicar como tomar seus medicamentos\n` +
+      `2. Criar alertas e lembretes personalizados\n` +
+      `3. Orientar o que fazer se esquecer uma dose\n` +
+      `4. Te motivar a continuar o tratamento\n\n` +
+      `Para começar, <strong>como posso te chamar?</strong> E me conta: qual medicamento ou tratamento você está seguindo? 💊`,
+      'bot'
+    );
+  }, 400);
+});
+</script>
+</body>
+</html>

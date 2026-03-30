@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmaBot – Seu Assistente de Tratamento</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-wrapper">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-avatar">💊</div>
+    <div class="header-info">
+      <h1>FarmaBot</h1>
+      <p><span class="status-dot"></span>Assistente de Adesão ao Tratamento</p>
+    </div>
+  </div>
+
+  <!-- QUICK CHIPS -->
+  <div class="quick-chips" id="quickChips"></div>
+
+  <!-- CHAT AREA -->
+  <div class="chat-area" id="chatArea"></div>
+
+  <!-- INPUT -->
+  <div class="input-area">
+    <textarea id="userInput" placeholder="Digite sua dúvida ou diga como está se sentindo…" rows="1"></textarea>
+    <button class="send-btn" id="sendBtn" title="Enviar">➤</button>
+  </div>
+
+</div>
+
+<script type="module" src="js/App.js"></script>
+</body>
+</html>
