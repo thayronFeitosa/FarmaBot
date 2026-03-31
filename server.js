@@ -6,7 +6,7 @@ import dotenv from 'dotenv';
 import fetch from 'node-fetch';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { initDatabase, findCachedResponse, saveCachedResponse, normalizeQuery } from './lixo/database.js';
+import { initDatabase, findCachedResponse, saveCachedResponse, normalizeQuery } from './infra/database/database.js';
 
 dotenv.config();
 
